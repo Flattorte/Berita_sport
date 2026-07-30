@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  # MySQL Database Service
+  mysql_db:
+    image: mysql:8.0
+    container_name: berita_sports_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_sports_secret
+      MYSQL_DATABASE: berita_sports_db
+      MYSQL_USER: sports_user
+      MYSQL_PASSWORD: sports_secure_pass123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_sports_data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    networks:
+      - sports_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # phpMyAdmin Web GUI Service
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: berita_sports_phpmyadmin
+    restart: always
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: mysql_db
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: root_sports_secret
+    depends_on:
+      mysql_db:
+        condition: service_healthy
+    networks:
+      - sports_network
+
+  # BERITA SPORTS Web Application Service
+  web_app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: berita_sports_app
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - NODE_ENV=development
+      - MYSQL_HOST=mysql_db
+      - MYSQL_PORT=3306
+      - MYSQL_DATABASE=berita_sports_db
+      - MYSQL_USER=sports_user
+      - MYSQL_PASSWORD=sports_secure_pass123
+    depends_on:
+      mysql_db:
+        condition: service_healthy
+    networks:
+      - sports_network
+
+volumes:
+  mysql_sports_data:
+    driver: local
+
+networks:
+  sports_network:
+    driver: bridge

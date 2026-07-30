@@ -1,0 +1,6 @@
+{
+  "name": "Berita Sports",
+  "description": "Portal Berita Olahraga Minimalis dengan Tampilan User & Admin Panel, Database MySQL, serta Konfigurasi Docker & Compose.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
